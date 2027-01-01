@@ -8397,10 +8397,11 @@ function RK.Farm_MainHelper(__up)
         local info = upVal1
         if info then
             if arg2 then
+                -- [DevLo] Khong return som khi InternalQuestName lech ten nhom
+                -- (game co the tra "JungleQuest" trong khi module dung "BanditQuest1"):
+                -- truoc day gate nay khien farm bo qua quest dang co va bay di cho khac.
+                -- Quyet dinh dung/sai nam o Task co ten mob (arg1) o duoi.
                 info = upVal1.InternalQuestName == arg2
-                if not info then
-                    return
-                end
             end
             info = upVal1.Info
             if info then
@@ -71897,15 +71898,18 @@ function RK.Quest_ClownStep(__up)
     end
 end
 
-function RK.Fn_GetQuests(module81, marineQuest)
+function RK.Fn_GetQuests(module81, marineQuest, questPosTable)
     return function()
         -- [DevLo] Tu nhan dien quest theo level: trong cac quest co LevelReq <= level
         -- nguoi choi, chon quest co LevelReq CAO NHAT (ban cu lay phan tu cuoi theo
         -- thu tu pairs() nen co the nhan quest level thap o dao xa). Ket qua them
         -- field LevelReq de debug/status; caller cu chi doc Mob/ID/NameQuest.
-        local data = plr:FindFirstChild("Data")
-        local lvl = data and data:FindFirstChild("Level")
-        local level = (lvl and lvl.Value) or 0
+        -- Level doc bang cach truy cap truc tiep goc (plr.Data.Level.Value) qua pcall:
+        -- FindFirstChild("Data") co the tra nil tuy cau truc Data cua game -> level=0
+        -- -> chi con quest LevelReq=0 lot qua (mob cap cao o dao khac). Neu van khong
+        -- doc duoc level thi tra nil de farm loop thu lai, khong nhan quest sai.
+        local okLvl, levelVal = pcall(function() return plr.Data.Level.Value end)
+        local level = (okLvl and tonumber(levelVal)) or 0
         -- Sea-event dac biet (giu nguyen thu tu cu)
         if level >= 700 and CheckSea(1) then
             return { Mob = "Galley Captain", NameQuest = "FountainQuest", ID = 2, LevelReq = 700 }
@@ -71913,11 +71917,20 @@ function RK.Fn_GetQuests(module81, marineQuest)
         if level >= 1500 and CheckSea(2) then
             return { Mob = "Water Fighter", NameQuest = "ForgottenQuest", ID = 2, LevelReq = 1500 }
         end
+        if level <= 0 then return nil end
         local excluded = {}
         for _, name in ipairs(marineQuest or {}) do
             excluded[name] = true
         end
-        local best, bestReq, bestQuality = nil, -1, -1
+        -- Vi tri nguoi choi de tie-break theo khoang cach toi diem nhan quest:
+        -- cung LevelReq thi uu tien quest gan minh nhat, tranh bay sang dao khac.
+        local myPos = nil
+        local myChar = plr.Character
+        if myChar then
+            local myHrp = myChar:FindFirstChild("HumanoidRootPart")
+            if myHrp then myPos = myHrp.Position end
+        end
+        local best, bestReq, bestQuality, bestDist = nil, -1, -1, math.huge
         for nameQuest, entry in pairs(module81 or {}) do
             if not excluded[nameQuest] and type(entry) == "table" then
                 for questId, val in pairs(entry) do
@@ -71931,9 +71944,21 @@ function RK.Fn_GetQuests(module81, marineQuest)
                                 mob, quality = (string.gsub(mobKey, "_", " ")), q
                             end
                         end
-                        if mob and (val.LevelReq > bestReq or (val.LevelReq == bestReq and quality > bestQuality)) then
-                            best = { Mob = mob, NameQuest = nameQuest, ID = questId, LevelReq = val.LevelReq }
-                            bestReq, bestQuality = val.LevelReq, quality
+                        if mob then
+                            local giverPos = questPosTable and questPosTable[nameQuest]
+                            local giverDist = math.huge
+                            if myPos and giverPos then
+                                local gp = (typeof(giverPos) == "CFrame") and giverPos.Position or giverPos
+                                if typeof(gp) == "Vector3" then
+                                    giverDist = (gp - myPos).Magnitude
+                                end
+                            end
+                            if val.LevelReq > bestReq
+                                or (val.LevelReq == bestReq and quality > bestQuality)
+                                or (val.LevelReq == bestReq and quality == bestQuality and giverDist < bestDist) then
+                                best = { Mob = mob, NameQuest = nameQuest, ID = questId, LevelReq = val.LevelReq }
+                                bestReq, bestQuality, bestDist = val.LevelReq, quality, giverDist
+                            end
                         end
                     end
                 end
@@ -89114,7 +89139,7 @@ function RK.Hub_Main(__up)
         CheckSea = ctx.fnCheckSea
         ctx.worldOriginMainHelper = RK.RaceV4_WorldOrigin_MainHelper({})
         ctx.ref86 = ctx.worldOriginMainHelper
-        GetQuests = RK.Fn_GetQuests(ctx.module_81, ctx.marineQuest)
+        GetQuests = RK.Fn_GetQuests(ctx.module_81, ctx.marineQuest, ctx.ref83)
         ctx.fnQuestNeta = RK.Fn_QuestNeta(ctx.ref86, ctx.ref83)
         QuestNeta = ctx.fnQuestNeta
         MaterialMon = RK.Fn_MaterialMon
