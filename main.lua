@@ -53510,12 +53510,10 @@ function RK.RaceV4_AutoMiror(__up)
                                                 autoMiror = autoMiror(isA, "HumanoidRootPart")
                                                 if autoMiror then
                                                     if inst.Name ~= val3 then
-                                                        cframe = inst.Name
-                                                        isA = string.lower(cframe)
-                                                        autoMiror = string.find(isA, val4, 1)
-                                                        if not autoMiror then
-                                                            continue
-                                                        end
+                                                        -- [DevLo] Chi khop ten mob CHINH XAC: truoc day dung string.find
+                                                        -- substring nen "Bandit" trung ca "Desert Bandit" [Lv.60] o dao khac,
+                                                        -- khien farm bay sang Desert danh quai sai quest/level.
+                                                        continue
                                                     end
                                                     if val3 == "Prisoner" then
                                                         autoMiror = inst:FindFirstChild("Clothing")
@@ -64724,67 +64722,59 @@ end
 
 function RK.RaceV4_WorldOrigin_MainHelper(tbl)
     return function(arg1)
-        local _tfor_fn, _tfor_st, _tfor_var = {}, {}, {}
-        local val2, inst, tmp, worldOrigin, tmp2, tmp3, tmp4, cframe, hrp, tmp5
-        if arg1 then
-            if arg1 == "" then
-                return nil
-            else
-                tmp = string.gsub(arg1, "_", " ")
-                if tbl[tmp] then
-                    return tbl[tmp]
-                else
-                    worldOrigin = workspace:FindFirstChild("_WorldOrigin")
-                    if worldOrigin then
-                        worldOrigin = workspace._WorldOrigin:FindFirstChild("EnemySpawns")
-                        if worldOrigin then
-                            for key, val in pairs(worldOrigin:GetChildren()) do
-                                if string.find(string.lower(val.Name), string.lower(tmp)) then
-                                    cframe = val.CFrame
-                                    tbl[tmp] = cframe
-                                    return tbl[tmp]
-                                end
-                                tmp5 = string.lower(val.Name)
-                                hrp = string.find(tmp5, string.lower(arg1))
-                                if hrp then
-                                    cframe = val.CFrame
-                                    tbl[tmp] = cframe
-                                    return tbl[tmp]
-                                end
-                            end
-                        end
-                    end
-                    worldOrigin, tmp2 = workspace.FindFirstChild, workspace
-                    worldOrigin = worldOrigin(tmp2, "Enemies")
-                    if worldOrigin then
-                        tmp2, tmp3, tmp4 = pairs(worldOrigin:GetChildren())
-                        worldOrigin = tmp2
-                        tmp2 = tmp3
-                        _tfor_fn[7], _tfor_st[7], _tfor_var[7] = worldOrigin, tmp3, tmp4 -- [DevLo fix] iterator fn moved to worldOrigin above (tmp2 was overwritten with state)
-                        while true do
-                            local _tv1, _tv2 = _tfor_fn[7](_tfor_st[7], _tfor_var[7])
-                            _tfor_var[7] = _tv1
-                            if _tfor_var[7] ~= nil then
-                                val2, inst = _tv1, _tv2
-                                tmp5 = string.lower(inst.Name)
-                                hrp = string.find(tmp5, string.lower(tmp))
-                                if hrp then
-                                    hrp = inst:FindFirstChild("HumanoidRootPart")
-                                    if hrp then
-                                        cframe = inst.HumanoidRootPart.CFrame
-                                        tbl[tmp] = cframe
-                                        return tbl[tmp]
-                                    end
-                                end
-                            end
-                        end
-                    end
-                    return nil
-                end
-            end
-        else
+        -- [DevLo] Tim diem spawn cua mob: khop ten CHINH XAC truoc, chuoi con chi la
+        -- du phong. Ban cu substring-first khien "Bandit" trung "Desert Bandit" va
+        -- cache sai diem spawn do mai mai trong phien.
+        if not arg1 or arg1 == "" then
             return nil
         end
+        local tmp = string.gsub(arg1, "_", " ")
+        if tbl[tmp] then
+            return tbl[tmp]
+        end
+        local want, wantRaw = string.lower(tmp), string.lower(arg1)
+        local function cache(cf)
+            tbl[tmp] = cf
+            return cf
+        end
+        local worldOrigin = workspace:FindFirstChild("_WorldOrigin")
+        local spawns = worldOrigin and worldOrigin:FindFirstChild("EnemySpawns")
+        if spawns then
+            local subCf = nil
+            for _, val in pairs(spawns:GetChildren()) do
+                local nm = string.lower(val.Name)
+                if nm == want or nm == wantRaw then
+                    return cache(val.CFrame)
+                elseif not subCf and (string.find(nm, want, 1, true) or string.find(nm, wantRaw, 1, true)) then
+                    subCf = val.CFrame
+                end
+            end
+            if subCf then
+                return cache(subCf)
+            end
+        end
+        local enemies = workspace:FindFirstChild("Enemies")
+        if enemies then
+            local subCf = nil
+            for _, inst in pairs(enemies:GetChildren()) do
+                local nm = string.lower(inst.Name)
+                if nm == want or nm == wantRaw then
+                    local hrp = inst:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        return cache(hrp.CFrame)
+                    end
+                elseif not subCf and string.find(nm, want, 1, true) then
+                    local hrp2 = inst:FindFirstChild("HumanoidRootPart")
+                    if hrp2 then
+                        subCf = hrp2.CFrame
+                    end
+                end
+            end
+            if subCf then
+                return cache(subCf)
+            end
+        end
+        return nil
     end
 end
 
