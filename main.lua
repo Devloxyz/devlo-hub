@@ -7495,71 +7495,34 @@ end
 
 function RK.UI_LastStatus(ref38, devLoParagraphText, mainWindow)
     return function()
-        local val, tmp, lastStatus, status, tmp2
-        tmp, lastStatus = nil, nil
-        local val2 = lastStatus
-        while true do
-            status = Sec
-            lastStatus = task.wait(status)
-            if lastStatus then
-                lastStatus = ref38.Christmas.LastStatus
-                if lastStatus then
-                    if lastStatus == tmp then
-                        val = tmp
-                    else
-                        status = mainWindow.ChristmasTab.Status
-                        devLoParagraphText(status, lastStatus)
-                        val = lastStatus
-                    end
+        -- [DevLo] Viet lai phan hien thi trang thai Christmas cho ro rang:
+        -- ban decompile cu ghi de chuoi dem nguoc nen luon hien "da den gio"
+        -- thay vi mm:ss. Giu nguyen co che dedup (chi set text khi thay doi).
+        local lastShownStatus, presentShown = nil, nil
+        while task.wait(Sec) do
+            local eng = getgenv().Flags.InterfaceLanguage == "English"
+            local christmas = ref38.Christmas
+            local statusText = christmas and christmas.LastStatus
+            if statusText and statusText ~= lastShownStatus then
+                devLoParagraphText(mainWindow.ChristmasTab.Status, statusText)
+                lastShownStatus = statusText
+            end
+            local presentText
+            local presentsAt = workspace:GetAttribute("ChristmasPresentsAt")
+            if typeof(presentsAt) == "number" then
+                local remain = math.ceil(presentsAt - workspace:GetServerTimeNow())
+                if remain > 0 then
+                    presentText = (eng and "Next present event in: " or "Đợt quà tiếp theo sau: ")
+                        .. string.format("%02d:%02d", math.floor(remain / 60), remain % 60)
                 else
-                    val = tmp
+                    presentText = eng and "Scheduled present time has arrived" or "Đã đến giờ thả quà theo lịch"
                 end
-                tmp = workspace:GetAttribute("ChristmasPresentsAt")
-                lastStatus = typeof(tmp) == "number"
-                if lastStatus then
-                    status = workspace:GetServerTimeNow()
-                    tmp = math.ceil(tmp - status)
-                else
-                    tmp = lastStatus
-                end
-                lastStatus = getgenv().Flags.InterfaceLanguage == "English"
-                if tmp then
-                    status = tmp
-                    tmp, lastStatus = lastStatus, tmp
-                    if status > 0 then
-                        tmp2 = string.format("%02d:%02d", math.floor(lastStatus / 60), lastStatus % 60)
-                        lastStatus = (if tmp then "Next present event in: " else "Đợt quà tiếp theo sau: ") .. tmp2
-                    end
-                    lastStatus = if tmp then "Scheduled present time has arrived" else "Đã đến giờ thả quà theo lịch"
-                else
-                    tmp, lastStatus = lastStatus, tmp
-                    if not lastStatus then
-                        tmp = if tmp then "Waiting for the server present schedule" else "Đang chờ lịch thả quà từ server"
-                        if mainWindow.ChristmasTab.PresentStatus then
-                            if tmp == val2 then
-                                tmp = val
-                                continue
-                            end
-                            status = mainWindow.ChristmasTab.PresentStatus
-                            devLoParagraphText(status, tmp)
-                            val2 = tmp
-                            tmp = val
-                            continue
-                        end
-                        tmp = val
-                        continue
-                    end
-                end
-                if mainWindow.ChristmasTab.PresentStatus then
-                    if lastStatus ~= val2 then
-                        status = mainWindow.ChristmasTab.PresentStatus
-                        devLoParagraphText(status, lastStatus)
-                        val2 = lastStatus
-                    end
-                end
-                tmp = val
             else
-                return
+                presentText = eng and "Waiting for the server present schedule" or "Đang chờ lịch thả quà từ server"
+            end
+            if mainWindow.ChristmasTab.PresentStatus and presentText ~= presentShown then
+                devLoParagraphText(mainWindow.ChristmasTab.PresentStatus, presentText)
+                presentShown = presentText
             end
         end
     end
@@ -9285,6 +9248,7 @@ function RK.Farm_CompletedMap(__up)
                                         numVal = val6.Order[val6.Index]
                                         if numVal then
                                             numVal, routes, cframe = ipairs(numVal)
+                                            _tfor_fn[18], _tfor_st[18], _tfor_var[18] = numVal, routes, cframe -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                             while true do
                                                 local _tv1, _tv2 = _tfor_fn[18](_tfor_st[18], _tfor_var[18])
                                                 _tfor_var[18] = _tv1
@@ -9500,6 +9464,7 @@ function RK.Route_Sea1JungleZiplineRepair(__up)
                     end
                     _C7[1] = nil
                     env2, numVal, tbl = ipairs(GetInventoryByType("Accessory"))
+                    _tfor_fn[10], _tfor_st[10], _tfor_var[10] = env2, numVal, tbl -- [DevLo fix] init decompiled for-iterator (was nil-call)
                     while true do
                         local _tv1, _tv2 = _tfor_fn[10](_tfor_st[10], _tfor_var[10])
                         _tfor_var[10] = _tv1
@@ -9557,6 +9522,7 @@ function RK.Route_Sea1JungleZiplineRepair(__up)
             end
             _C7[1] = nil
             env2, numVal, tbl = ipairs(GetInventoryByType("Accessory"))
+            _tfor_fn[10], _tfor_st[10], _tfor_var[10] = env2, numVal, tbl -- [DevLo fix] init decompiled for-iterator (was nil-call)
             while true do
                 local _tv1, _tv2 = _tfor_fn[10](_tfor_st[10], _tfor_var[10])
                 _tfor_var[10] = _tv1
@@ -11972,6 +11938,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                             end
                                             boss2 = upVal4.Routes
                                             now, boss2, strVal = ipairs(boss2)
+                                            _tfor_fn[47], _tfor_st[47], _tfor_var[47] = now, boss2, strVal -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                             while true do
                                                 local _tv1, _tv2 = _tfor_fn[47](_tfor_st[47], _tfor_var[47])
                                                 _tfor_var[47] = _tv1
@@ -12127,6 +12094,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                                     if val9.boss then
                                                                                         state, scheduler2, boss4 = ipairs(children)
                                                                                         val19 = nil
+                                                                                        _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                                         while true do
                                                                                             local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                                             _tfor_var[52] = _tv1
@@ -12410,6 +12378,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                         if val9.boss then
                                                                             state, scheduler2, boss4 = ipairs(children)
                                                                             val19 = nil
+                                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                             while true do
                                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                                 _tfor_var[52] = _tv1
@@ -12690,6 +12659,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                 if val9.boss then
                                                                     state, scheduler2, boss4 = ipairs(children)
                                                                     val19 = nil
+                                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                     while true do
                                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                         _tfor_var[52] = _tv1
@@ -13026,6 +12996,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                             if val9.boss then
                                                                                 state, scheduler2, boss4 = ipairs(children)
                                                                                 val19 = nil
+                                                                                _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                                 while true do
                                                                                     local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                                     _tfor_var[52] = _tv1
@@ -13309,6 +13280,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                 if val9.boss then
                                                                     state, scheduler2, boss4 = ipairs(children)
                                                                     val19 = nil
+                                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                     while true do
                                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                         _tfor_var[52] = _tv1
@@ -13589,6 +13561,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                         if val9.boss then
                                                             state, scheduler2, boss4 = ipairs(children)
                                                             val19 = nil
+                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                             while true do
                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                 _tfor_var[52] = _tv1
@@ -14155,6 +14128,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                     end
                                     boss2 = upVal4.Routes
                                     now, boss2, strVal = ipairs(boss2)
+                                    _tfor_fn[47], _tfor_st[47], _tfor_var[47] = now, boss2, strVal -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                     while true do
                                         local _tv1, _tv2 = _tfor_fn[47](_tfor_st[47], _tfor_var[47])
                                         _tfor_var[47] = _tv1
@@ -14310,6 +14284,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                             if val9.boss then
                                                                                 state, scheduler2, boss4 = ipairs(children)
                                                                                 val19 = nil
+                                                                                _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                                 while true do
                                                                                     local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                                     _tfor_var[52] = _tv1
@@ -14593,6 +14568,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                 if val9.boss then
                                                                     state, scheduler2, boss4 = ipairs(children)
                                                                     val19 = nil
+                                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                     while true do
                                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                         _tfor_var[52] = _tv1
@@ -14873,6 +14849,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                         if val9.boss then
                                                             state, scheduler2, boss4 = ipairs(children)
                                                             val19 = nil
+                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                             while true do
                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                 _tfor_var[52] = _tv1
@@ -15209,6 +15186,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                     if val9.boss then
                                                                         state, scheduler2, boss4 = ipairs(children)
                                                                         val19 = nil
+                                                                        _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                         while true do
                                                                             local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                             _tfor_var[52] = _tv1
@@ -15492,6 +15470,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                         if val9.boss then
                                                             state, scheduler2, boss4 = ipairs(children)
                                                             val19 = nil
+                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                             while true do
                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                 _tfor_var[52] = _tv1
@@ -15772,6 +15751,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                 if val9.boss then
                                                     state, scheduler2, boss4 = ipairs(children)
                                                     val19 = nil
+                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                     while true do
                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                         _tfor_var[52] = _tv1
@@ -16345,6 +16325,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                     end
                                     boss2 = upVal4.Routes
                                     now, boss2, strVal = ipairs(boss2)
+                                    _tfor_fn[47], _tfor_st[47], _tfor_var[47] = now, boss2, strVal -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                     while true do
                                         local _tv1, _tv2 = _tfor_fn[47](_tfor_st[47], _tfor_var[47])
                                         _tfor_var[47] = _tv1
@@ -16500,6 +16481,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                             if val9.boss then
                                                                                 state, scheduler2, boss4 = ipairs(children)
                                                                                 val19 = nil
+                                                                                _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                                 while true do
                                                                                     local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                                     _tfor_var[52] = _tv1
@@ -16783,6 +16765,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                 if val9.boss then
                                                                     state, scheduler2, boss4 = ipairs(children)
                                                                     val19 = nil
+                                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                     while true do
                                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                         _tfor_var[52] = _tv1
@@ -17063,6 +17046,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                         if val9.boss then
                                                             state, scheduler2, boss4 = ipairs(children)
                                                             val19 = nil
+                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                             while true do
                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                 _tfor_var[52] = _tv1
@@ -17399,6 +17383,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                     if val9.boss then
                                                                         state, scheduler2, boss4 = ipairs(children)
                                                                         val19 = nil
+                                                                        _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                         while true do
                                                                             local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                             _tfor_var[52] = _tv1
@@ -17682,6 +17667,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                         if val9.boss then
                                                             state, scheduler2, boss4 = ipairs(children)
                                                             val19 = nil
+                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                             while true do
                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                 _tfor_var[52] = _tv1
@@ -17962,6 +17948,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                 if val9.boss then
                                                     state, scheduler2, boss4 = ipairs(children)
                                                     val19 = nil
+                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                     while true do
                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                         _tfor_var[52] = _tv1
@@ -18528,6 +18515,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                             end
                             boss2 = upVal4.Routes
                             now, boss2, strVal = ipairs(boss2)
+                            _tfor_fn[47], _tfor_st[47], _tfor_var[47] = now, boss2, strVal -- [DevLo fix] init decompiled for-iterator (was nil-call)
                             while true do
                                 local _tv1, _tv2 = _tfor_fn[47](_tfor_st[47], _tfor_var[47])
                                 _tfor_var[47] = _tv1
@@ -18683,6 +18671,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                     if val9.boss then
                                                                         state, scheduler2, boss4 = ipairs(children)
                                                                         val19 = nil
+                                                                        _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                         while true do
                                                                             local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                             _tfor_var[52] = _tv1
@@ -18966,6 +18955,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                         if val9.boss then
                                                             state, scheduler2, boss4 = ipairs(children)
                                                             val19 = nil
+                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                             while true do
                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                 _tfor_var[52] = _tv1
@@ -19246,6 +19236,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                 if val9.boss then
                                                     state, scheduler2, boss4 = ipairs(children)
                                                     val19 = nil
+                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                     while true do
                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                         _tfor_var[52] = _tv1
@@ -19582,6 +19573,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                             if val9.boss then
                                                                 state, scheduler2, boss4 = ipairs(children)
                                                                 val19 = nil
+                                                                _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                 while true do
                                                                     local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                     _tfor_var[52] = _tv1
@@ -19865,6 +19857,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                 if val9.boss then
                                                     state, scheduler2, boss4 = ipairs(children)
                                                     val19 = nil
+                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                     while true do
                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                         _tfor_var[52] = _tv1
@@ -20145,6 +20138,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                         if val9.boss then
                                             state, scheduler2, boss4 = ipairs(children)
                                             val19 = nil
+                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                             while true do
                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                 _tfor_var[52] = _tv1
@@ -20711,6 +20705,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                             end
                             boss2 = upVal4.Routes
                             now, boss2, strVal = ipairs(boss2)
+                            _tfor_fn[47], _tfor_st[47], _tfor_var[47] = now, boss2, strVal -- [DevLo fix] init decompiled for-iterator (was nil-call)
                             while true do
                                 local _tv1, _tv2 = _tfor_fn[47](_tfor_st[47], _tfor_var[47])
                                 _tfor_var[47] = _tv1
@@ -20866,6 +20861,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                                     if val9.boss then
                                                                         state, scheduler2, boss4 = ipairs(children)
                                                                         val19 = nil
+                                                                        _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                         while true do
                                                                             local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                             _tfor_var[52] = _tv1
@@ -21149,6 +21145,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                         if val9.boss then
                                                             state, scheduler2, boss4 = ipairs(children)
                                                             val19 = nil
+                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                             while true do
                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                 _tfor_var[52] = _tv1
@@ -21429,6 +21426,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                 if val9.boss then
                                                     state, scheduler2, boss4 = ipairs(children)
                                                     val19 = nil
+                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                     while true do
                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                         _tfor_var[52] = _tv1
@@ -21765,6 +21763,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                             if val9.boss then
                                                                 state, scheduler2, boss4 = ipairs(children)
                                                                 val19 = nil
+                                                                _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                                 while true do
                                                                     local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                     _tfor_var[52] = _tv1
@@ -22048,6 +22047,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                 if val9.boss then
                                                     state, scheduler2, boss4 = ipairs(children)
                                                     val19 = nil
+                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                     while true do
                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                         _tfor_var[52] = _tv1
@@ -22328,6 +22328,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                         if val9.boss then
                                             state, scheduler2, boss4 = ipairs(children)
                                             val19 = nil
+                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                             while true do
                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                 _tfor_var[52] = _tv1
@@ -22895,6 +22896,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                 end
                 boss2 = upVal4.Routes
                 now, boss2, strVal = ipairs(boss2)
+                _tfor_fn[47], _tfor_st[47], _tfor_var[47] = now, boss2, strVal -- [DevLo fix] init decompiled for-iterator (was nil-call)
                 while true do
                     local _tv1, _tv2 = _tfor_fn[47](_tfor_st[47], _tfor_var[47])
                     _tfor_var[47] = _tv1
@@ -23050,6 +23052,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                         if val9.boss then
                                                             state, scheduler2, boss4 = ipairs(children)
                                                             val19 = nil
+                                                            _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                             while true do
                                                                 local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                                 _tfor_var[52] = _tv1
@@ -23333,6 +23336,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                             if val9.boss then
                                                 state, scheduler2, boss4 = ipairs(children)
                                                 val19 = nil
+                                                _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                 while true do
                                                     local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                     _tfor_var[52] = _tv1
@@ -23613,6 +23617,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                     if val9.boss then
                                         state, scheduler2, boss4 = ipairs(children)
                                         val19 = nil
+                                        _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                         while true do
                                             local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                             _tfor_var[52] = _tv1
@@ -23949,6 +23954,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                                 if val9.boss then
                                                     state, scheduler2, boss4 = ipairs(children)
                                                     val19 = nil
+                                                    _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                                     while true do
                                                         local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                                         _tfor_var[52] = _tv1
@@ -24232,6 +24238,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                                     if val9.boss then
                                         state, scheduler2, boss4 = ipairs(children)
                                         val19 = nil
+                                        _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                         while true do
                                             local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                             _tfor_var[52] = _tv1
@@ -24512,6 +24519,7 @@ function RK.BonusMoment_AutoHiddenQuest(__up)
                             if val9.boss then
                                 state, scheduler2, boss4 = ipairs(children)
                                 val19 = nil
+                                _tfor_fn[52], _tfor_st[52], _tfor_var[52] = state, scheduler2, boss4 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                 while true do
                                     local _tv1, _tv2 = _tfor_fn[52](_tfor_st[52], _tfor_var[52])
                                     _tfor_var[52] = _tv1
@@ -29714,6 +29722,7 @@ function RK.BonusMoment_SetActive(__up)
         local routes = upVal1.Routes
         routes = routes or {}
         tbl, routes, now = ipairs(routes)
+        _tfor_fn[16], _tfor_st[16], _tfor_var[16] = tbl, routes, now -- [DevLo fix] init decompiled for-iterator (was nil-call)
         while true do
             local _tv1, _tv2 = _tfor_fn[16](_tfor_st[16], _tfor_var[16])
             _tfor_var[16] = _tv1
@@ -30095,6 +30104,7 @@ function RK.BonusMoment_SetActive(__up)
                 end
                 routes = upVal1.Routes or {}
                 tbl, routes, now = ipairs(routes)
+                _tfor_fn[16], _tfor_st[16], _tfor_var[16] = tbl, routes, now -- [DevLo fix] init decompiled for-iterator (was nil-call)
                 while true do
                     local _tv1, _tv2 = _tfor_fn[16](_tfor_st[16], _tfor_var[16])
                     _tfor_var[16] = _tv1
@@ -31149,6 +31159,7 @@ function RK.BonusMoment_SetActive(__up)
         end
         routes = upVal1.Routes or {}
         tbl, routes, now = ipairs(routes)
+        _tfor_fn[16], _tfor_st[16], _tfor_var[16] = tbl, routes, now -- [DevLo fix] init decompiled for-iterator (was nil-call)
         while true do
             local _tv1, _tv2 = _tfor_fn[16](_tfor_st[16], _tfor_var[16])
             _tfor_var[16] = _tv1
@@ -36617,6 +36628,7 @@ function RK.SeaEvent_Leviathan1(raceV4Humanoid)
                     return character, hrp
                 end
                 character, hrp, health = ipairs(inst2:GetChildren())
+                _tfor_fn[22], _tfor_st[22], _tfor_var[22] = character, hrp, health -- [DevLo fix] init decompiled for-iterator (was nil-call)
                 while true do
                     local _tv1, _tv2 = _tfor_fn[22](_tfor_st[22], _tfor_var[22])
                     _tfor_var[22] = _tv1
@@ -40678,6 +40690,7 @@ function RK.SeaEvent_AutoSeaEventWithFriend(__up)
                 end
                 module = require(replicated.Util.ServerSeatUtil)
                 autoSeaEventWithFriend, getChildren, seaBeasts = ipairs(workspace.Boats:GetChildren())
+                _tfor_fn[11], _tfor_st[11], _tfor_var[11] = autoSeaEventWithFriend, getChildren, seaBeasts -- [DevLo fix] init decompiled for-iterator (was nil-call)
                 while true do
                     local _tv1, _tv2 = _tfor_fn[11](_tfor_st[11], _tfor_var[11])
                     _tfor_var[11] = _tv1
@@ -51162,6 +51175,7 @@ function RK.RaceV4_Map(__up)
                                     end
                                 end
                                 targetCFrame, tmp5, findFirstChild = ipairs(Enemies:GetChildren())
+                                _tfor_fn[13], _tfor_st[13], _tfor_var[13] = targetCFrame, tmp5, findFirstChild -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                 while true do
                                     local _tv1, _tv2 = _tfor_fn[13](_tfor_st[13], _tfor_var[13])
                                     _tfor_var[13] = _tv1
@@ -51357,6 +51371,7 @@ function RK.RaceV4_Map(__up)
                             end
                         end
                         targetCFrame, tmp5, findFirstChild = ipairs(Enemies:GetChildren())
+                        _tfor_fn[13], _tfor_st[13], _tfor_var[13] = targetCFrame, tmp5, findFirstChild -- [DevLo fix] init decompiled for-iterator (was nil-call)
                         while true do
                             local _tv1, _tv2 = _tfor_fn[13](_tfor_st[13], _tfor_var[13])
                             _tfor_var[13] = _tv1
@@ -60290,6 +60305,7 @@ function RK.RaceV4_AutoChristmasWinterRandom(__up)
                                             end
                                             models = stateCell1[1].Rings
                                             character, models, character2 = pairs(models)
+                                            _tfor_fn[34], _tfor_st[34], _tfor_var[34] = character, models, character2 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                             while true do
                                                 local _tv1, _tv2 = _tfor_fn[34](_tfor_st[34], _tfor_var[34])
                                                 _tfor_var[34] = _tv1
@@ -61510,6 +61526,7 @@ function RK.RaceV4_AutoChristmasWinterRandom(__up)
                                     end
                                     models = stateCell1[1].Rings
                                     character, models, character2 = pairs(models)
+                                    _tfor_fn[34], _tfor_st[34], _tfor_var[34] = character, models, character2 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                     while true do
                                         local _tv1, _tv2 = _tfor_fn[34](_tfor_st[34], _tfor_var[34])
                                         _tfor_var[34] = _tv1
@@ -62733,6 +62750,7 @@ function RK.RaceV4_AutoChristmasWinterRandom(__up)
                                         end
                                         models = stateCell1[1].Rings
                                         character, models, character2 = pairs(models)
+                                        _tfor_fn[34], _tfor_st[34], _tfor_var[34] = character, models, character2 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                         while true do
                                             local _tv1, _tv2 = _tfor_fn[34](_tfor_st[34], _tfor_var[34])
                                             _tfor_var[34] = _tv1
@@ -63953,6 +63971,7 @@ function RK.RaceV4_AutoChristmasWinterRandom(__up)
                                 end
                                 models = stateCell1[1].Rings
                                 character, models, character2 = pairs(models)
+                                _tfor_fn[34], _tfor_st[34], _tfor_var[34] = character, models, character2 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                 while true do
                                     local _tv1, _tv2 = _tfor_fn[34](_tfor_st[34], _tfor_var[34])
                                     _tfor_var[34] = _tv1
@@ -64735,6 +64754,7 @@ function RK.RaceV4_WorldOrigin_MainHelper(tbl)
                         tmp2, tmp3, tmp4 = pairs(worldOrigin:GetChildren())
                         worldOrigin = tmp2
                         tmp2 = tmp3
+                        _tfor_fn[7], _tfor_st[7], _tfor_var[7] = worldOrigin, tmp3, tmp4 -- [DevLo fix] iterator fn moved to worldOrigin above (tmp2 was overwritten with state)
                         while true do
                             local _tv1, _tv2 = _tfor_fn[7](_tfor_st[7], _tfor_var[7])
                             _tfor_var[7] = _tv1
@@ -67925,6 +67945,7 @@ function RK.Fruit_Creator(autoHiddenQuest, module136, ref202, raceV442, ref203)
                         podiumType[3] = list3
                         podiumType[4] = list
                         tmp, tmp2, tmp3 = ipairs(podiumType)
+                        _tfor_fn[7], _tfor_st[7], _tfor_var[7] = tmp, tmp2, tmp3 -- [DevLo fix] init decompiled for-iterator (was nil-call)
                         while true do
                             local _tv1, _tv2 = _tfor_fn[7](_tfor_st[7], _tfor_var[7])
                             _tfor_var[7] = _tv1
@@ -71601,7 +71622,7 @@ function RK.OnBtn_AutoZSkill(arg1)
 end
 
 function RK.OnBtn_BringMobMax(arg1)
-    _G.MobM = tonumber(arg1) or 3 -- mac dinh 3 con (khop Dropdown Default)
+    _G.MobM = tonumber(arg1) or 20 -- mac dinh gom het (khop Dropdown Default "20")
 end
 
 function RK.OnBtn_CraftDragonheart()
@@ -71873,51 +71894,47 @@ end
 
 function RK.Fn_GetQuests(module81, marineQuest)
     return function()
-        local val3, val4, tmp, tmp2, tmp3, tmp4
-        local task2, levelReq, tmp5, tbl
-        local tbl2 = plr.Data.Level.Value
-        local tbl3 = {}
-        if tbl2 >= 700 then
-            tmp = CheckSea(1)
-            if tmp then
-                tbl2 = { Mob = "Galley Captain", NameQuest = "FountainQuest", ID = 2 }
-                return tbl2
-            end
+        -- [DevLo] Tu nhan dien quest theo level: trong cac quest co LevelReq <= level
+        -- nguoi choi, chon quest co LevelReq CAO NHAT (ban cu lay phan tu cuoi theo
+        -- thu tu pairs() nen co the nhan quest level thap o dao xa). Ket qua them
+        -- field LevelReq de debug/status; caller cu chi doc Mob/ID/NameQuest.
+        local data = plr:FindFirstChild("Data")
+        local lvl = data and data:FindFirstChild("Level")
+        local level = (lvl and lvl.Value) or 0
+        -- Sea-event dac biet (giu nguyen thu tu cu)
+        if level >= 700 and CheckSea(1) then
+            return { Mob = "Galley Captain", NameQuest = "FountainQuest", ID = 2, LevelReq = 700 }
         end
-        if tbl2 >= 1500 then
-            tmp = CheckSea(2)
-            if tmp then
-                tbl2 = { Mob = "Water Fighter", NameQuest = "ForgottenQuest", ID = 2 }
-                return tbl2
-            end
+        if level >= 1500 and CheckSea(2) then
+            return { Mob = "Water Fighter", NameQuest = "ForgottenQuest", ID = 2, LevelReq = 1500 }
         end
-        tmp, tmp2, tmp3 = pairs(module81)
-        local tmp6 = tmp3
-        tmp3 = tmp2
-        tmp2 = tmp
-        tmp = tbl3
-        for key3, entry in tmp2, tmp3, tmp6 do
-            tmp4 = table.find(marineQuest, key3)
-            if not tmp4 then
-                for key, val in pairs(entry) do
-                    if tbl2 >= val.LevelReq then
-                        if val.LevelReq > -1 then
-                            task2 = val.Task
-                            for key2, val2 in pairs(task2) do
-                                if val2 > 1 then
-                                    levelReq = val.LevelReq
-                                    tmp5 = string.gsub(key2, "_", " ")
-                                    tbl = { Mob = tmp5, NameQuest = key3, ID = key }
-                                    tbl3 = levelReq
-                                    tmp = tbl
-                                end
+        local excluded = {}
+        for _, name in ipairs(marineQuest or {}) do
+            excluded[name] = true
+        end
+        local best, bestReq, bestQuality = nil, -1, -1
+        for nameQuest, entry in pairs(module81 or {}) do
+            if not excluded[nameQuest] and type(entry) == "table" then
+                for questId, val in pairs(entry) do
+                    if type(val) == "table" and type(val.LevelReq) == "number"
+                        and val.LevelReq > -1 and val.LevelReq <= level and type(val.Task) == "table" then
+                        -- Mob dau tien cua quest, uu tien task farm nhieu con (count > 1)
+                        local mob, quality = nil, -1
+                        for mobKey, count in pairs(val.Task) do
+                            local q = (type(count) == "number" and count > 1) and 2 or 1
+                            if q > quality then
+                                mob, quality = (string.gsub(mobKey, "_", " ")), q
                             end
+                        end
+                        if mob and (val.LevelReq > bestReq or (val.LevelReq == bestReq and quality > bestQuality)) then
+                            best = { Mob = mob, NameQuest = nameQuest, ID = questId, LevelReq = val.LevelReq }
+                            bestReq, bestQuality = val.LevelReq, quality
                         end
                     end
                 end
             end
         end
-        return tmp
+        return best
     end
 end
 
@@ -72029,6 +72046,34 @@ function RK.Fn_QuestNeta(ref86, ref83)
                 nameQuest = tmp3.NameQuest
                 mob2 = tmp3.Mob
                 tmp = ref86(mob2)
+                if not tmp then
+                    -- [DevLo] Bang diem spawn tinh thieu mob nay: lay vi tri con quai
+                    -- song gan nhat trung ten trong workspace.Enemies lam diem bay toi
+                    -- (farm loop dung tbl[4] de _tp toi khi chua thay quai quanh minh).
+                    local okScan, nearCFrame = pcall(function()
+                        local enemiesFolder = workspace:FindFirstChild("Enemies")
+                        local char = plr.Character
+                        local myHrp = char and char:FindFirstChild("HumanoidRootPart")
+                        if not enemiesFolder or not myHrp then return nil end
+                        local want = string.lower(mob2)
+                        local bestPos, bestDist = nil, math.huge
+                        for _, entry in ipairs(enemiesFolder:GetChildren()) do
+                            local hum = entry:FindFirstChildOfClass("Humanoid")
+                            local root = entry:FindFirstChild("HumanoidRootPart")
+                            if hum and root and hum.Health > 0 then
+                                local nm = string.lower(entry.Name)
+                                if nm == want or string.find(nm, want, 1, true) then
+                                    local d = (root.Position - myHrp.Position).Magnitude
+                                    if d < bestDist then
+                                        bestDist, bestPos = d, root.CFrame
+                                    end
+                                end
+                            end
+                        end
+                        return bestPos
+                    end)
+                    if okScan then tmp = nearCFrame end
+                end
                 tmp2 = ref83[tmp3.NameQuest]
                 tbl[1] = mob
                 tbl[2] = iD
@@ -77389,6 +77434,7 @@ function RK.Core_CreateTeleportSystem(__up)
                                             text, pos, findFirstChild = ipairs(pos:GetTagged("ServerSeat"))
                                             targetCFrame = 8
                                             lastSpawnPoint = nil
+                                            _tfor_fn[75], _tfor_st[75], _tfor_var[75] = text, pos, findFirstChild -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                             while true do
                                                 local _tv1, _tv2 = _tfor_fn[75](_tfor_st[75], _tfor_var[75])
                                                 _tfor_var[75] = _tv1
@@ -77974,6 +78020,7 @@ function RK.Core_CreateTeleportSystem(__up)
                                     text, pos, findFirstChild = ipairs(pos:GetTagged("ServerSeat"))
                                     targetCFrame = 8
                                     lastSpawnPoint = nil
+                                    _tfor_fn[75], _tfor_st[75], _tfor_var[75] = text, pos, findFirstChild -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                     while true do
                                         local _tv1, _tv2 = _tfor_fn[75](_tfor_st[75], _tfor_var[75])
                                         _tfor_var[75] = _tv1
@@ -78555,6 +78602,7 @@ function RK.Core_CreateTeleportSystem(__up)
                                     text, pos, findFirstChild = ipairs(pos:GetTagged("ServerSeat"))
                                     targetCFrame = 8
                                     lastSpawnPoint = nil
+                                    _tfor_fn[75], _tfor_st[75], _tfor_var[75] = text, pos, findFirstChild -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                     while true do
                                         local _tv1, _tv2 = _tfor_fn[75](_tfor_st[75], _tfor_var[75])
                                         _tfor_var[75] = _tv1
@@ -79140,6 +79188,7 @@ function RK.Core_CreateTeleportSystem(__up)
                             text, pos, findFirstChild = ipairs(pos:GetTagged("ServerSeat"))
                             targetCFrame = 8
                             lastSpawnPoint = nil
+                            _tfor_fn[75], _tfor_st[75], _tfor_var[75] = text, pos, findFirstChild -- [DevLo fix] init decompiled for-iterator (was nil-call)
                             while true do
                                 local _tv1, _tv2 = _tfor_fn[75](_tfor_st[75], _tfor_var[75])
                                 _tfor_var[75] = _tv1
@@ -79532,8 +79581,10 @@ end
 --           chi vi thu tu GetChildren() doi hoac co quai moi spawn chen vao.
 --   Pass 2: khi con slot trong (MobM), tuyen them quai GAN anchor nhat (thay vi
 --           lay N con dau tien trong workspace.Enemies nhu truoc).
---   Mac dinh _G.MobM=3 / _G.BringRange=300 neu UI chua callback (truoc day = 0
---   -> gom 0 con / distance > 0 la bo het). BringIgnoreUntil duoc ton trong dung nghia.
+--   Mac dinh _G.MobM=20 / _G.BringRange=450 neu UI chua callback: gom het quai
+--   trong 450 studs quanh dong quai (truoc day = 0 -> gom 0 con). BringIgnoreUntil
+--   duoc ton trong dung nghia. Nguoi choi lo lung tren dong quai do Kill/_tp chiu trach,
+--   cycle farm tu bay toi mob cua quest gan level nhat khi khong con quai nao quanh day.
 --   Quai dang bay toi (distance > 12) khong con bi huy sau 3s chi vi HP chua giam;
 --   chi ignore khi da toi dong (<12 studs) ma 5s khong an don, hoac ket cung >=12s.
 function RK.Fn_BringEnemy(__up)
@@ -79597,10 +79648,11 @@ function RK.Fn_BringEnemy(__up)
             pcall(sethiddenproperty, plr, "SimulationRadius", 2000)
         end
 
-        local bringRange = tonumber(_G.BringRange) or 300
-        if bringRange <= 0 then bringRange = 300 end
-        local maxMobs = math.floor(tonumber(_G.MobM) or 3)
-        if maxMobs <= 0 then maxMobs = 3 end
+        -- [DevLo] Mac dinh farm: gom het quai trong 450 studs quanh anchor/dong quai.
+        local bringRange = tonumber(_G.BringRange) or 450
+        if bringRange <= 0 then bringRange = 450 end
+        local maxMobs = math.floor(tonumber(_G.MobM) or 20)
+        if maxMobs <= 0 then maxMobs = 20 end
 
         local enemiesFolder = workspace:FindFirstChild("Enemies")
         if not enemiesFolder then return end
@@ -83426,6 +83478,7 @@ function RK.Util_DialogueGui(module135)
                             tmp = type(playerGui)
                             if tmp == "table" then
                                 playerGui, tmp, activated = ipairs(playerGui)
+                                _tfor_fn[14], _tfor_st[14], _tfor_var[14] = playerGui, tmp, activated -- [DevLo fix] init decompiled for-iterator (was nil-call)
                                 while true do
                                     local _tv1, _tv2 = _tfor_fn[14](_tfor_st[14], _tfor_var[14])
                                     _tfor_var[14] = _tv1
@@ -83454,6 +83507,7 @@ function RK.Util_DialogueGui(module135)
             end
             if module135.Active then
                 playerGui, tmp, activated = ipairs(val7:GetDescendants())
+                _tfor_fn[14], _tfor_st[14], _tfor_var[14] = playerGui, tmp, activated -- [DevLo fix] init decompiled for-iterator (was nil-call)
                 while true do
                     local _tv1, _tv2 = _tfor_fn[14](_tfor_st[14], _tfor_var[14])
                     _tfor_var[14] = _tv1
@@ -83479,6 +83533,7 @@ function RK.Util_DialogueGui(module135)
                     tmp = type(playerGui)
                     if tmp == "table" then
                         playerGui, tmp, activated = ipairs(playerGui)
+                        _tfor_fn[14], _tfor_st[14], _tfor_var[14] = playerGui, tmp, activated -- [DevLo fix] init decompiled for-iterator (was nil-call)
                         while true do
                             local _tv1, _tv2 = _tfor_fn[14](_tfor_st[14], _tfor_var[14])
                             _tfor_var[14] = _tv1
@@ -84184,7 +84239,7 @@ function RK.Util_Addealer()
 end
 
 function RK.Util_BringRange(arg1)
-    _G.BringRange = tonumber(arg1) or 300 -- mac dinh 300 studs (khop Dropdown Default)
+    _G.BringRange = tonumber(arg1) or 450 -- mac dinh 450 studs (khop Dropdown Default)
 end
 
 function RK.Util_Parent(__up)
@@ -90233,7 +90288,7 @@ function RK.Hub_Main(__up)
             Text = "Bring Mob Max",
             Description = "Số Lượng Gom Quái",
             Flag = "BringMobMax_V2",
-            Default = "3",
+            Default = "20",
         }
         ctx.slider = {
             "2",
@@ -90242,6 +90297,8 @@ function RK.Hub_Main(__up)
             "5",
             "6",
             "10",
+            "15",
+            "20",
         }
         ctx.controlOpts_553.Options = ctx.slider
         ctx.onBtnBringMobMax = RK.OnBtn_BringMobMax
@@ -90254,7 +90311,7 @@ function RK.Hub_Main(__up)
             Text = "Bring Mob Mode",
             Description = "Khoảng Cách Bring",
             Flag = "BringMode_V2",
-            Default = "300",
+            Default = "450",
         }
         ctx.targetCFrame_566 = {
             "250",
