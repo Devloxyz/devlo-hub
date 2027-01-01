@@ -244,6 +244,11 @@ if type(setfpscap) == "function" then
     pcall(setfpscap, __DevLoMenuFpsCap)
 end
 
+-- [DevLo] Logo asset dung chung cho moi icon logo (topbar, FAB, thong bao...).
+-- Upload anh logo nen trong suot len Roblox (Creator Dashboard > Creations > Decals),
+-- roi thay ID so ben duoi bang ID anh moi: chi doi 1 cho nay, toan bo logo doi theo.
+__DevLoEnv.__DevLoLogoAsset = "rbxassetid://96220014754961" -- TODO: thay bang ID anh logo moi
+
 local function __Load_UINIU()
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -254,29 +259,29 @@ if not _okCG then CoreGui = nil end
 
 local Library = { Controls = {}, Flags = {}, Windows = {}, Version = "2.0" }
 
-local Theme = {
-	Background = Color3.fromRGB(27, 30, 36),
-	Sidebar = Color3.fromRGB(33, 37, 44),
-	Surface = Color3.fromRGB(38, 43, 51),
-	Element = Color3.fromRGB(48, 54, 64),
-	ElementHover = Color3.fromRGB(60, 67, 79),
-	Stroke = Color3.fromRGB(88, 98, 114),
-	Text = Color3.fromRGB(248, 249, 252),
-	SubText = Color3.fromRGB(205, 210, 222),
-	Off = Color3.fromRGB(69, 77, 91),
-	Success = Color3.fromRGB(68, 198, 132),
-	Warn = Color3.fromRGB(238, 182, 74),
-	Error = Color3.fromRGB(235, 87, 99),
+local Theme = { -- [DevLo] Neon purple palette
+	Background = Color3.fromRGB(16, 8, 30),
+	Sidebar = Color3.fromRGB(22, 12, 40),
+	Surface = Color3.fromRGB(32, 18, 56),
+	Element = Color3.fromRGB(46, 28, 80),
+	ElementHover = Color3.fromRGB(64, 40, 110),
+	Stroke = Color3.fromRGB(148, 92, 255),
+	Text = Color3.fromRGB(248, 244, 255),
+	SubText = Color3.fromRGB(203, 188, 255),
+	Off = Color3.fromRGB(82, 64, 124),
+	Success = Color3.fromRGB(64, 255, 176),
+	Warn = Color3.fromRGB(255, 209, 102),
+	Error = Color3.fromRGB(255, 77, 168),
 	Font = Enum.Font.Gotham,
 	FontBold = Enum.Font.GothamBold,
 }
 
-Library.Themes = {
-	Violet = { Color3.fromRGB(124, 96, 246), Color3.fromRGB(98, 146, 246) },
-	Rose = { Color3.fromRGB(228, 92, 136), Color3.fromRGB(238, 142, 102) },
-	Emerald = { Color3.fromRGB(54, 190, 134), Color3.fromRGB(64, 158, 228) },
-	Sunset = { Color3.fromRGB(232, 106, 72), Color3.fromRGB(224, 68, 124) },
-	Ice = { Color3.fromRGB(96, 178, 238), Color3.fromRGB(154, 132, 236) },
+Library.Themes = { -- [DevLo] Neon purple family (window mac dinh dung Ice)
+	Violet = { Color3.fromRGB(190, 92, 255), Color3.fromRGB(124, 58, 237) },
+	Rose = { Color3.fromRGB(255, 64, 200), Color3.fromRGB(168, 85, 247) },
+	Emerald = { Color3.fromRGB(147, 51, 234), Color3.fromRGB(192, 132, 255) },
+	Sunset = { Color3.fromRGB(255, 45, 147), Color3.fromRGB(168, 85, 247) },
+	Ice = { Color3.fromRGB(192, 132, 255), Color3.fromRGB(124, 58, 237) },
 }
 Library.ThemeNames = { "Violet", "Rose", "Emerald", "Sunset", "Ice" }
 Library.EffectNames = { "None", "Snow", "Rain", "Sakura", "Stars", "Embers", "Bubbles", "Fireflies" }
@@ -879,7 +884,7 @@ function Library:CreateWindow(o)
 	corner(new("ImageLabel", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Image = "rbxassetid://96220014754961",
+		Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961"),
 		Parent = logo,
 	}), 999)
 
@@ -1373,7 +1378,7 @@ function Library:CreateWindow(o)
 	corner(new("ImageLabel", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Image = "rbxassetid://96220014754961",
+		Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961"),
 		Parent = fab,
 	}), 999)
 
@@ -7338,7 +7343,7 @@ function RK.UI_Rbxassetid96220014754961(__up)
         upVal1:Notify({
             Title = "Redeem Hoàn Tất!",
             Text = upVal2("Đã thử nhập toàn bộ code trong danh sách."),
-            Image = "rbxassetid://96220014754961",
+            Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961"),
             Duration = 5,
         })
     end
@@ -7758,7 +7763,7 @@ function RK.UI_Rbxassetid96220014754961_2(__up)
         upVal1:Notify({
             Title = "Bắt Đầu Nhập Code",
             Text = upVal2("Vui lòng không tắt Hub. Đang cày code..."),
-            Image = "rbxassetid://96220014754961",
+            Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961"),
             Duration = 3,
         })
     end
@@ -44102,7 +44107,7 @@ function RK.SeaEvent_DojoWhiteBeltFarm_2(__up)
                                                         distance = { Title = "Auto Dojo" }
                                                         tmp2 = upVal9("Đã hoàn thành đai " .. character .. "! Đang lấy đai mới...")
                                                         distance.Text = tmp2
-                                                        distance.Image = "rbxassetid://96220014754961"
+                                                        distance.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                                         distance.Duration = 5
                                                         upVal8:Notify(distance)
                                                         tbl = {}
@@ -44121,7 +44126,7 @@ function RK.SeaEvent_DojoWhiteBeltFarm_2(__up)
                                                         distance = { Title = "Auto Dojo" }
                                                         tmp2 = upVal9("Bắt đầu farm nhiệm vụ đai: " .. character)
                                                         distance.Text = tmp2
-                                                        distance.Image = "rbxassetid://96220014754961"
+                                                        distance.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                                         distance.Duration = 5
                                                         upVal8:Notify(distance)
                                                     end
@@ -44129,7 +44134,7 @@ function RK.SeaEvent_DojoWhiteBeltFarm_2(__up)
                                                     distance = { Title = "Thông Báo Quan Trọng" }
                                                     tmp2 = upVal9("Đai " .. findFirstChild .. " không hỗ trợ tự động. Anh em tự làm tay nhé!")
                                                     distance.Text = tmp2
-                                                    distance.Image = "rbxassetid://96220014754961"
+                                                    distance.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                                     distance.Duration = 10
                                                     upVal8:Notify(distance)
                                                     _G.Dojoo = false
@@ -66351,14 +66356,14 @@ function RK.Raid_AutoSoulGuitar(__up)
                                     tbl = { Title = "THÀNH CÔNG" }
                                     tmp = upVal7("Chúc Mừng! Bạn Đã Sở Hữu Soul Guitar.")
                                     tbl.Text = tmp
-                                    tbl.Image = "rbxassetid://96220014754961"
+                                    tbl.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                     tbl.Duration = 5
                                 else
                                     commF, invokeServer = upVal6.Notify, upVal6
                                     tbl = { Title = "THẤT BẠI" }
                                     tmp = upVal7("Chưa Đủ Nguyên Liệu (Bones, Ecto, Dark Frag, Frags)!")
                                     tbl.Text = tmp
-                                    tbl.Image = "rbxassetid://96220014754961"
+                                    tbl.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                     tbl.Duration = 7
                                 end
                                 commF(invokeServer, tbl)
@@ -68878,7 +68883,7 @@ function RK.ESP_AutoBerry_2(__up)
                                             tbl2 = { Title = "Dev lỏ" }
                                             autoBerry2 = upVal3("Đang hop server tìm berry")
                                             tbl2.Text = autoBerry2
-                                            tbl2.Image = "rbxassetid://96220014754961"
+                                            tbl2.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                             tbl2.Duration = 5
                                             upVal2:Notify(tbl2)
                                             task.wait(5)
@@ -68895,7 +68900,7 @@ function RK.ESP_AutoBerry_2(__up)
                                         tbl2 = { Title = "Dev lỏ" }
                                         autoBerry2 = upVal3("Đang hop server tìm berry")
                                         tbl2.Text = autoBerry2
-                                        tbl2.Image = "rbxassetid://96220014754961"
+                                        tbl2.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                         tbl2.Duration = 5
                                         upVal2:Notify(tbl2)
                                         task.wait(5)
@@ -68912,7 +68917,7 @@ function RK.ESP_AutoBerry_2(__up)
                                     tbl2 = { Title = "Dev lỏ" }
                                     autoBerry2 = upVal3("Đang hop server tìm berry")
                                     tbl2.Text = autoBerry2
-                                    tbl2.Image = "rbxassetid://96220014754961"
+                                    tbl2.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                     tbl2.Duration = 5
                                     upVal2:Notify(tbl2)
                                     task.wait(5)
@@ -68929,7 +68934,7 @@ function RK.ESP_AutoBerry_2(__up)
                                 tbl2 = { Title = "Dev lỏ" }
                                 autoBerry2 = upVal3("Đang hop server tìm berry")
                                 tbl2.Text = autoBerry2
-                                tbl2.Image = "rbxassetid://96220014754961"
+                                tbl2.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
                                 tbl2.Duration = 5
                                 upVal2:Notify(tbl2)
                                 task.wait(5)
@@ -69937,7 +69942,7 @@ function RK.OnUI_AutoRelicDragoTrial(__up)
             tbl = { Title = "Hệ Thống Draco" }
             tmp = upVal4("Đang up Draco, lưu ý KHÔNG tắt chức năng up tộc Rồng!")
             tbl.Text = tmp
-            tbl.Image = "rbxassetid://96220014754961"
+            tbl.Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961")
             tbl.Duration = 5
             upVal3:Notify(tbl)
         elseif _G.AutoDracoFully then
@@ -95797,7 +95802,7 @@ function RK.Hub_Main(__up)
         mainWindow:Notify({
             Title = "Script Đã Tải Xong",
             Text = tr("Thank For Used Dev lỏ"),
-            Image = "rbxassetid://96220014754961",
+            Image = (getgenv().__DevLoLogoAsset or "rbxassetid://96220014754961"),
             Duration = 5,
         })
         task.spawn(RK.Util_Getgenv)
